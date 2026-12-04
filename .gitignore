@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+.env
+!.env.example
+npm-debug.log*
+.DS_Store
+/screens/
+
+# Local tooling, not part of the site
+.claude/
+AGENTS.md
+CLAUDE.md
