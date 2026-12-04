@@ -193,8 +193,10 @@ export class SoundEngine {
     g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.setValueAtTime(f * 6, t);
-    lp.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.6);
+    // High plucks (interiors reach ~6 kHz) would put f * 6 past Nyquist; keep it in range.
+    const nyq = ctx.sampleRate / 2 - 200;
+    lp.frequency.setValueAtTime(Math.min(f * 6, nyq), t);
+    lp.frequency.exponentialRampToValueAtTime(Math.min(f * 1.5, nyq), t + 0.6);
     for (const [type, mul, gain] of [
       ["sine", 1, 1],
       ["triangle", 2, 0.25],

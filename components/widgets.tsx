@@ -246,10 +246,16 @@ export function ScrollExit({ from = 0.22, to = 0.55, children }: { from?: number
     let raf = 0;
     const run = () => {
       raf = 0;
-      if (document.documentElement.classList.contains("lite")) return;
-      const span = Math.max(1, ch.offsetHeight - innerHeight);
-      const p = (scrollY - ch.offsetTop) / span;
-      const k = Math.min(1, Math.max(0, (p - from) / (to - from)));
+      // Phones lay chapters out as plain flowing sections (no sticky run): the copy simply
+      // scrolls away, so there is nothing to fade. Lite mode keeps everything plain too.
+      const sticky = ch.querySelector<HTMLElement>(".chapter__sticky");
+      const flowing = !sticky || getComputedStyle(sticky).position !== "sticky";
+      const span = ch.offsetHeight - innerHeight;
+      let k = 0;
+      if (!flowing && span > 1 && !document.documentElement.classList.contains("lite")) {
+        const p = (scrollY - ch.offsetTop) / span;
+        k = Math.min(1, Math.max(0, (p - from) / (to - from)));
+      }
       el.style.opacity = String(1 - k);
       el.style.transform = k ? `translate3d(0, ${(-k * 8).toFixed(2)}vh, 0)` : "";
       el.style.visibility = k >= 1 ? "hidden" : "";
